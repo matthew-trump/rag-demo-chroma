@@ -12,10 +12,10 @@ logging.basicConfig(level=logging.INFO)
 @app.on_event("startup")
 def _startup() -> None:
     logger.info(
-        "Starting with mode=%s, redis_url=%s, redis_index=%s",
+        "Starting with mode=%s, vespa_endpoint=%s, vespa_schema=%s",
         settings.mode,
-        settings.redis_url,
-        settings.redis_index,
+        settings.vespa_endpoint,
+        settings.vespa_schema,
     )
 
 @app.get("/health")

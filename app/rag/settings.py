@@ -11,9 +11,15 @@ class Settings(BaseSettings):
     chunk_size: int = 800
     chunk_overlap: int = 120
 
-    redis_url: str = "redis://localhost:6379"
-    redis_password: str | None = None
-    redis_index: str = "rag:chunks"
+    vespa_endpoint: str = "http://localhost:8081"
+    vespa_tenant: str = "default"
+    vespa_application: str = "rag-demo"
+    vespa_instance: str = "default"
+    vespa_namespace: str = "default"
+    vespa_schema: str = "chunk"
+    vespa_api_key: str | None = None
+    vespa_cert_path: str | None = None
+    vespa_key_path: str | None = None
 
     # derived
     @property

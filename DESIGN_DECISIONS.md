@@ -1,14 +1,15 @@
 # Design decisions
 
-## Why Redis (RediSearch)?
-- Ubiquitous, simple to run locally via Redis Stack; also available as managed services.
-- RediSearch provides HNSW vector search alongside text/numeric fields for citations/filters.
-- Minimal client surface (redis-py) and straightforward deployment story for small demos.
+## Why Vespa?
+- Mature search engine with built-in vector search, filtering, and ranking.
+- Handles text + vector fields, supports schema and deployment descriptors, and scales beyond a single node.
+- Good fit when you need more advanced retrieval/ranking control than a lightweight store.
 
 ## Setup experience (relative)
 - Postgres + pgvector: solid but heavier to configure; indexing/tuning is manual.
 - Weaviate/Milvus: feature-rich but local setup can be finicky (extra deps like MinIO/etcd, gRPC ports).
-- Redis/RediSearch: quickest to stand up locally (single container) with minimal tuning for a small RAG demo.
+- Redis/RediSearch: fastest for a small local demo.
+- Vespa: more setup overhead (schema/deploy/app descriptors), but richer search/ranking features.
 
 ## Why a single FastAPI container?
 - Minimizes moving parts for a demo.

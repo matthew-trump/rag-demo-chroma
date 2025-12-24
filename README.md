@@ -40,19 +40,32 @@ pip install -r requirements.txt
 
 export OPENAI_MODEL="gpt-5"                # optional
 export OPENAI_EMBEDDING_MODEL="text-embedding-3-small"  # optional
-export REDIS_URL="redis://localhost:6379"  # Redis Stack with RediSearch
-export REDIS_INDEX="rag:chunks"
-# export REDIS_PASSWORD="..."              # set if your Redis requires auth
+export VESPA_ENDPOINT="http://localhost:8081"  # avoid 8080 conflicts
+export VESPA_TENANT="default"
+export VESPA_APPLICATION="rag-demo"
+export VESPA_INSTANCE="default"
+export VESPA_NAMESPACE="default"
+export VESPA_SCHEMA="chunk"
+# export VESPA_API_KEY="..."               # set if your Vespa deployment requires auth
+# export VESPA_CERT_PATH=... VESPA_KEY_PATH=...  # mTLS if needed
 # export OPENAI_API_KEY="..."              # optional (enables real OpenAI calls)
 
 uvicorn app.main:app --reload --port 8011
 ```
 
-### 2) Start Redis Stack locally (with RediSearch)
+### 2) Start Vespa locally (pick a port other than 8080)
 ```bash
-docker run -d --name redis-stack \
-  -p 6379:6379 -p 8001:8001 \
-  redis/redis-stack:latest
+# Example: vespa quickstart mapping 8081->8080 (serving) and 19071->19071 (config)
+docker run -d --name vespa \
+  -p 8081:8080 \
+  -p 19071:19071 \
+  vespaengine/vespa
+
+# Deploy the bundled schema/ranking package (no vespa-cli required; uses config port 19071)
+# If host loopback is blocked, copy & deploy from inside the container:
+# docker cp vespa-app/package.zip vespa:/tmp/package.zip
+# docker exec vespa sh -c "curl -s -X POST -H 'Content-Type: application/zip' --data-binary @/tmp/package.zip http://localhost:19071/application/v2/tenant/default/prepareandactivate"
+VESPA_CONFIG_ENDPOINT=http://localhost:19071 bash vespa-app/deploy.sh
 ```
 
 ### 3) Ingest sample docs
