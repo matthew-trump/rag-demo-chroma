@@ -11,15 +11,8 @@ class Settings(BaseSettings):
     chunk_size: int = 800
     chunk_overlap: int = 120
 
-    vespa_endpoint: str = "http://localhost:8081"
-    vespa_tenant: str = "default"
-    vespa_application: str = "rag-demo"
-    vespa_instance: str = "default"
-    vespa_namespace: str = "default"
-    vespa_schema: str = "chunk"
-    vespa_api_key: str | None = None
-    vespa_cert_path: str | None = None
-    vespa_key_path: str | None = None
+    chroma_path: str = ".chroma"
+    chroma_collection: str = "rag-demo"
 
     # derived
     @property

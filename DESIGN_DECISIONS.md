@@ -1,15 +1,15 @@
 # Design decisions
 
-## Why Vespa?
-- Mature search engine with built-in vector search, filtering, and ranking.
-- Handles text + vector fields, supports schema and deployment descriptors, and scales beyond a single node.
-- Good fit when you need more advanced retrieval/ranking control than a lightweight store.
+## Why Chroma?
+- Embedded, lightweight vector store with HNSW and cosine; no extra services to run.
+- Simple collection API; good fit for a minimal demo where “it just works” locally.
+- Can switch to a hosted/persistent volume model later if needed.
 
 ## Setup experience (relative)
 - Postgres + pgvector: solid but heavier to configure; indexing/tuning is manual.
 - Weaviate/Milvus: feature-rich but local setup can be finicky (extra deps like MinIO/etcd, gRPC ports).
-- Redis/RediSearch: fastest for a small local demo.
-- Vespa: more setup overhead (schema/deploy/app descriptors), but richer search/ranking features.
+- Redis/RediSearch: fast but adds a separate service.
+- Vespa: powerful but highest setup overhead for this scope.
 
 ## Why a single FastAPI container?
 - Minimizes moving parts for a demo.

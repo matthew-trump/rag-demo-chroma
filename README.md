@@ -1,6 +1,6 @@
-# rag-demo-redis (FastAPI + Redis/RediSearch + OpenAI)
+# rag-demo-chroma (FastAPI + Chroma + OpenAI)
 
-A deliberately small, interview-friendly **RAG** demo you can run locally with `uvicorn`. It stores chunks + embeddings in **Redis (RediSearch)** and uses **OpenAI** for embeddings/answers (mock mode if no key).
+A deliberately small, interview-friendly **RAG** demo you can run locally with `uvicorn`. It stores chunks + embeddings in a local **Chroma** collection and uses **OpenAI** for embeddings/answers (mock mode if no key).
 
 This project targets Python 3.13.x.
 If you use pyenv:
@@ -16,8 +16,8 @@ pyenv install 3.13.1 && pyenv local 3.13.1
 - `POST /ask` → embed question + retrieve top-k + call LLM + return answer + citations
 - `POST /ingest_dir` → ingest all `.txt` files in `./data/`
 
-### Storage model (Redis/RediSearch)
-- One RediSearch index (HNSW, cosine) over hashes keyed by chunk id, storing `content`, `source`, `filename`, `chunk_index`, and `embedding` (float32 bytes).
+### Storage model (Chroma)
+- One Chroma collection (HNSW/cosine) storing `content`, `source`, `filename`, `chunk_index`, and `embedding` (float32).
 
 ### OpenAI integration
 - Embeddings via `client.embeddings.create(...)`
@@ -40,42 +40,20 @@ pip install -r requirements.txt
 
 export OPENAI_MODEL="gpt-5"                # optional
 export OPENAI_EMBEDDING_MODEL="text-embedding-3-small"  # optional
-export VESPA_ENDPOINT="http://localhost:8081"  # avoid 8080 conflicts
-export VESPA_TENANT="default"
-export VESPA_APPLICATION="rag-demo"
-export VESPA_INSTANCE="default"
-export VESPA_NAMESPACE="default"
-export VESPA_SCHEMA="chunk"
-# export VESPA_API_KEY="..."               # set if your Vespa deployment requires auth
-# export VESPA_CERT_PATH=... VESPA_KEY_PATH=...  # mTLS if needed
+export CHROMA_PATH=".chroma"               # optional (persistent store)
 # export OPENAI_API_KEY="..."              # optional (enables real OpenAI calls)
 
-uvicorn app.main:app --reload --port 8011
+uvicorn app.main:app --reload --port 8012
 ```
 
-### 2) Start Vespa locally (pick a port other than 8080)
+### 2) Ingest sample docs
 ```bash
-# Example: vespa quickstart mapping 8081->8080 (serving) and 19071->19071 (config)
-docker run -d --name vespa \
-  -p 8081:8080 \
-  -p 19071:19071 \
-  vespaengine/vespa
-
-# Deploy the bundled schema/ranking package (no vespa-cli required; uses config port 19071)
-# If host loopback is blocked, copy & deploy from inside the container:
-# docker cp vespa-app/package.zip vespa:/tmp/package.zip
-# docker exec vespa sh -c "curl -s -X POST -H 'Content-Type: application/zip' --data-binary @/tmp/package.zip http://localhost:19071/application/v2/tenant/default/prepareandactivate"
-VESPA_CONFIG_ENDPOINT=http://localhost:19071 bash vespa-app/deploy.sh
+curl -s -X POST http://127.0.0.1:8012/ingest_dir | jq .
 ```
 
-### 3) Ingest sample docs
+### 3) Ask a question
 ```bash
-curl -s -X POST http://127.0.0.1:8011/ingest_dir | jq .
-```
-
-### 4) Ask a question
-```bash
-curl -s -X POST http://127.0.0.1:8011/ask \
+curl -s -X POST http://127.0.0.1:8012/ask \
   -H "Content-Type: application/json" \
   -d '{"question":"What is this demo doing?","top_k":4}' | jq .
 ```
@@ -90,17 +68,16 @@ Environment variables:
 - `OPENAI_EMBEDDING_MODEL` (default: `text-embedding-3-small`)
 - `CHUNK_SIZE` (default: 800 chars)
 - `CHUNK_OVERLAP` (default: 120 chars)
-- `REDIS_URL` (default: `redis://localhost:6379`)
-- `REDIS_PASSWORD` (optional)
-- `REDIS_INDEX` (default: `rag:chunks`)
+- `CHROMA_PATH` (default: `.chroma`)
+- `CHROMA_COLLECTION` (default: `rag-demo`)
 
 ---
 
 ## Notes
 - This is intentionally **not** LangChain — the goal is to be transparent and minimal.
-- Redis/RediSearch index creation is automatic if it does not exist (HNSW, cosine, 1536-dim vectors).
+- Chroma collection creation is automatic if it does not exist (HNSW, cosine, 1536-dim vectors).
 - OpenAI calls use the Chat Completions API (`client.chat.completions.create`) for broad client compatibility. If you want to switch to the newer Responses API, ensure your `openai` SDK supports it and update `app/rag/llm.py`.
-- Legacy infra (Terraform under `infra/terraform/aws/`) was written for Postgres; adapt it if you deploy this Redis variant.
+- Legacy infra (Terraform under `infra/terraform/aws/`) was written for Postgres; adapt it if you deploy this Chroma variant.
 
 See:
 - [ARCHITECTURE.md](ARCHITECTURE.md)

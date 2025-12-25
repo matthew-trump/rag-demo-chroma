@@ -12,10 +12,10 @@ logging.basicConfig(level=logging.INFO)
 @app.on_event("startup")
 def _startup() -> None:
     logger.info(
-        "Starting with mode=%s, vespa_endpoint=%s, vespa_schema=%s",
+        "Starting with mode=%s, chroma_path=%s, chroma_collection=%s",
         settings.mode,
-        settings.vespa_endpoint,
-        settings.vespa_schema,
+        settings.chroma_path,
+        settings.chroma_collection,
     )
 
 @app.get("/health")

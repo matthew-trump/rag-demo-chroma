@@ -20,6 +20,7 @@ ENV/
 .ruff_cache/
 .coverage
 htmlcov/
+.chroma/
 
 # =========================
 # Environment / secrets
@@ -27,4 +28,3 @@ htmlcov/
 .env
 .env.*
 !.env.example
-
